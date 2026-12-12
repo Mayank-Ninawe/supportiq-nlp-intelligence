@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -21,9 +21,22 @@ import {
 } from "lucide-react";
 import styles from "./workbench.module.css";
 import SignalPrismPanel from "../three/signal-prism-panel";
+import {
+  getModelInfo,
+  getReadiness,
+  requestAnalysis,
+  SupportIQApiError,
+} from "../../lib/supportiq-api";
 
 type ModelMode = "tfidf" | "distilbert" | "both";
-type Feedback = { kind: "error" | "prepared"; message: string } | null;
+type Feedback = {
+  kind: "error" | "unavailable" | "success";
+  message: string;
+  code?: string;
+  requestId?: string;
+} | null;
+
+type ApiStatus = "checking" | "connected" | "offline";
 
 type SampleTicket = {
   id: string;
@@ -163,8 +176,64 @@ export default function Workbench() {
   const [modelMode, setModelMode] = useState<ModelMode>("both");
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [selectedSample, setSelectedSample] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [apiStatus, setApiStatus] = useState<ApiStatus>("checking");
+  const [inferenceAvailable, setInferenceAvailable] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let isMounted = true;
+
+    async function checkApiStatus() {
+      try {
+        const [readiness, modelInfo] = await Promise.all([
+          getReadiness(controller.signal),
+          getModelInfo(controller.signal),
+        ]);
+
+        if (!isMounted) return;
+
+        const isReady = readiness.status === "ready";
+
+        setApiStatus(isReady ? "connected" : "offline");
+        setInferenceAvailable(
+          isReady &&
+            readiness.capabilities.analysis &&
+            modelInfo.inference_enabled,
+        );
+      } catch {
+        if (!isMounted) return;
+
+        setApiStatus("offline");
+        setInferenceAvailable(false);
+      }
+    }
+
+    void checkApiStatus();
+
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
+  }, []);
 
   const selectedModel = modelOptions.find((option) => option.value === modelMode);
+
+  const apiStatusLabel =
+    apiStatus === "checking"
+      ? "CHECKING API"
+      : apiStatus === "connected"
+        ? "API CONNECTED"
+        : "API OFFLINE";
+
+  const inferenceStatusLabel =
+    apiStatus === "checking"
+      ? "checking model availability"
+      : apiStatus === "offline"
+        ? "model status unavailable"
+        : inferenceAvailable
+          ? "inference ready"
+          : "models not registered";
   const messageLength = message.length;
   const remainingCharacters = MAX_MESSAGE_LENGTH - messageLength;
 
@@ -180,15 +249,17 @@ export default function Workbench() {
     setFeedback(null);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (isSubmitting) return;
 
     const normalizedMessage = message.trim();
 
     if (normalizedMessage.length < MIN_MESSAGE_LENGTH) {
       setFeedback({
         kind: "error",
-        message: `Enter at least ${MIN_MESSAGE_LENGTH} characters so the ticket contains enough context to prepare.`,
+        message: `Enter at least ${MIN_MESSAGE_LENGTH} characters before requesting analysis.`,
       });
       return;
     }
@@ -201,11 +272,53 @@ export default function Workbench() {
       return;
     }
 
-    setFeedback({
-      kind: "prepared",
-      message:
-        "Your message is ready. The analysis service is not connected in this phase, so no model has run and no prediction has been generated.",
-    });
+    setIsSubmitting(true);
+    setFeedback(null);
+
+    try {
+      await requestAnalysis({
+        text: normalizedMessage,
+        model: modelMode,
+      });
+
+      setApiStatus("connected");
+      setFeedback({
+        kind: "success",
+        message:
+          "The API returned a successful response. This build will not display a prediction until the analysis response schema is implemented and validated.",
+      });
+    } catch (error) {
+      if (error instanceof SupportIQApiError) {
+        setApiStatus("connected");
+
+        if (error.status === 503) {
+          setInferenceAvailable(false);
+          setFeedback({
+            kind: "unavailable",
+            message:
+              "The API received your request, but the analysis pipeline is not configured. No model ran and no prediction was generated.",
+            code: error.code,
+            requestId: error.requestId ?? undefined,
+          });
+        } else {
+          setFeedback({
+            kind: "error",
+            message: `The SupportIQ API returned HTTP ${error.status}: ${error.message}`,
+            code: error.code,
+            requestId: error.requestId ?? undefined,
+          });
+        }
+      } else {
+        setApiStatus("offline");
+        setFeedback({
+          kind: "error",
+          message:
+            "Could not reach the SupportIQ API. Confirm that FastAPI is running and check NEXT_PUBLIC_SUPPORTIQ_API_URL.",
+        });
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function handleClear() {
@@ -255,8 +368,8 @@ export default function Workbench() {
           <div className={styles.sidebarPrivacy}>
             <span className={styles.privacyIcon}><LockKeyhole size={14} /></span>
             <span>
-              <strong>Local preview</strong>
-              <small>Your message stays in this browser.</small>
+              <strong>API submission</strong>
+              <small>Your message is sent only when you request analysis.</small>
             </span>
           </div>
           <Link href="/design-system" className={styles.foundationLink}>
@@ -278,12 +391,23 @@ export default function Workbench() {
             <strong>Ticket workbench</strong>
           </div>
           <div className={styles.topbarRight}>
-            <span className={styles.previewPill}>
+            <span
+              className={`${styles.previewPill} ${
+                apiStatus === "connected"
+                  ? styles.apiStatusOnline
+                  : apiStatus === "offline"
+                    ? styles.apiStatusOffline
+                    : styles.apiStatusChecking
+              }`}
+              aria-live="polite"
+            >
               <span className={styles.previewDot} />
-              FRONTEND PREVIEW
+              {apiStatusLabel}
             </span>
             <span className={styles.topbarDivider} />
-            <span className={styles.topbarVersion}>BUILD 0.1.0</span>
+            <span className={styles.topbarVersion}>
+              {inferenceStatusLabel.toUpperCase()}
+            </span>
           </div>
         </header>
 
@@ -298,7 +422,7 @@ export default function Workbench() {
                 Start with the customer&apos;s <em>words.</em>
               </h1>
               <p>
-                Add a support message and prepare it for review. SupportIQ is designed to make the issue, useful details and next steps easier to understand.
+                Submit a customer-support message to the versioned API. The workbench reports service and model availability without inventing a prediction.
               </p>
             </div>
             <div className={styles.introAside}>
@@ -309,7 +433,12 @@ export default function Workbench() {
 
           <div className={styles.workspaceGrid}>
             <section className={styles.inputColumn} aria-label="Ticket preparation">
-              <form className={styles.ticketPanel} onSubmit={handleSubmit} noValidate>
+              <form
+                className={styles.ticketPanel}
+                onSubmit={handleSubmit}
+                noValidate
+                aria-busy={isSubmitting}
+              >
                 <div className={styles.panelHeader}>
                   <div className={styles.panelTitleGroup}>
                     <span className={styles.panelIcon}><MessageSquareText size={17} /></span>
@@ -409,28 +538,55 @@ export default function Workbench() {
                 <div className={styles.submitRow}>
                   <div className={styles.submitNote}>
                     <ShieldCheck size={15} />
-                    <span>No message is sent to a server in this preview.</span>
+                    <span>The message is sent to the configured API only when submitted.</span>
                   </div>
                   <div className={styles.submitActions}>
-                    <button type="button" className={styles.clearButton} onClick={handleClear}>
+                    <button
+                      type="button"
+                      className={styles.clearButton}
+                      onClick={handleClear}
+                      disabled={isSubmitting}
+                    >
                       Clear
                     </button>
-                    <button type="submit" className={styles.submitButton}>
-                      Prepare analysis <ArrowRight size={16} />
+                    <button
+                      type="submit"
+                      className={styles.submitButton}
+                      disabled={isSubmitting}
+                    >
+                      {isSubmitting ? "Contacting API..." : "Request analysis"}
+                      {!isSubmitting ? <ArrowRight size={16} /> : null}
                     </button>
                   </div>
                 </div>
 
                 {feedback ? (
                   <div
-                    className={`${styles.feedback} ${feedback.kind === "error" ? styles.feedbackError : styles.feedbackPrepared}`}
-                    role={feedback.kind === "error" ? "alert" : "status"}
+                    className={`${styles.feedback} ${
+                      feedback.kind === "success"
+                        ? styles.feedbackPrepared
+                        : styles.feedbackError
+                    }`}
+                    role={feedback.kind === "success" ? "status" : "alert"}
                     aria-live="polite"
                   >
                     <span className={styles.feedbackIcon}>
-                      {feedback.kind === "error" ? <CircleHelp size={16} /> : <Check size={16} />}
+                      {feedback.kind === "success" ? (
+                        <Check size={16} />
+                      ) : (
+                        <CircleHelp size={16} />
+                      )}
                     </span>
-                    <span>{feedback.message}</span>
+                    <span>
+                      {feedback.message}
+                      {feedback.code || feedback.requestId ? (
+                        <small className={styles.feedbackMeta}>
+                          {feedback.code ? `CODE: ${feedback.code}` : ""}
+                          {feedback.code && feedback.requestId ? " · " : ""}
+                          {feedback.requestId ? `REQUEST: ${feedback.requestId}` : ""}
+                        </small>
+                      ) : null}
+                    </span>
                   </div>
                 ) : null}
               </form>
@@ -438,7 +594,7 @@ export default function Workbench() {
               <div className={styles.privacyStrip}>
                 <LockKeyhole size={15} />
                 <p>
-                  <strong>Keep sensitive details out of this preview.</strong> The current workbench validates input locally. A real analysis API will be connected in a later phase.
+                  <strong>Use care with customer data.</strong> Your message is sent to the configured SupportIQ API only when you submit. Avoid passwords, full payment-card details and other sensitive personal information in this development build.
                 </p>
               </div>
             </section>
@@ -465,7 +621,7 @@ export default function Workbench() {
               <section className={styles.outputPanel}>
                 <div className={styles.outputPanelTop}>
                   <span className={styles.guideKicker}>WHAT YOU WILL SEE</span>
-                  <span className={styles.outputIllustrative}>OUTPUT PREVIEW</span>
+                  <span className={styles.outputIllustrative}>PLANNED OUTPUT</span>
                 </div>
                 <div className={styles.outputRow}>
                   <span className={styles.outputIcon}><MessageSquareText size={15} /></span>
@@ -483,7 +639,7 @@ export default function Workbench() {
                   <ArrowUpRight size={14} />
                 </div>
                 <p className={styles.outputDisclaimer}>
-                  These are planned output types, not live predictions. The models are not connected yet.
+                  These are planned output types. No live prediction is available until a trained model is registered.
                 </p>
               </section>
 

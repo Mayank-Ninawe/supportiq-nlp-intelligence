@@ -1,4 +1,4 @@
-﻿# SupportIQ
+# SupportIQ
 
 ## Transformer-Based Customer Support Intelligence Platform
 
@@ -55,11 +55,9 @@ meaningful business information.
 
 ## Development Status
 
-Current milestone: Phase 1 - Project Initialization.
+Current milestone: Phase 6 - Frontend-to-Backend Integration.
 
-Machine learning models are not yet trained.
-Predictions shown in future demo mode will be
-clearly identified as illustrative data.
+The SupportIQ Workbench is being connected to the versioned FastAPI service. Machine-learning models are not yet trained or registered. Valid analysis requests therefore receive an explicit unavailable response; the application does not fabricate predictions or evaluation metrics.
 
 ## Local Development
 

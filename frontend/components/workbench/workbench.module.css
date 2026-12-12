@@ -1361,3 +1361,40 @@
     transition: none;
   }
 }
+
+/* PHASE 6 - API INTEGRATION */
+
+.apiStatusOnline .previewDot {
+  background: #789b42;
+  box-shadow: 0 0 0 3px rgb(120 155 66 / 0.13);
+}
+
+.apiStatusOffline .previewDot {
+  background: #bd7258;
+  box-shadow: 0 0 0 3px rgb(189 114 88 / 0.13);
+}
+
+.apiStatusChecking .previewDot {
+  background: #b88939;
+  box-shadow: 0 0 0 3px rgb(184 137 57 / 0.12);
+}
+
+.submitButton:disabled,
+.clearButton:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.submitButton:disabled:hover {
+  transform: none;
+  background: var(--sq-carbon);
+}
+
+.feedbackMeta {
+  display: block;
+  margin-top: 5px;
+  color: inherit;
+  font-family: var(--sq-font-data);
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}
