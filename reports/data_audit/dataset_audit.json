@@ -1,0 +1,151 @@
+{
+  "created_at_utc": "2026-12-12T20:40:48.212066+00:00",
+  "dataset": {
+    "license": "CDLA-Sharing-1.0",
+    "name": "bitext/Bitext-customer-support-llm-chatbot-training-dataset",
+    "raw_filename": "Bitext_Sample_Customer_Support_Training_Dataset_27K_responses-v11.csv",
+    "raw_sha256": "6f81102b0100b97b8468eb04368033a23206bf1fde9d53500d5806ec1001a434",
+    "raw_size_bytes": 19202474,
+    "source_url": "https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset/resolve/main/Bitext_Sample_Customer_Support_Training_Dataset_27K_responses-v11.csv"
+  },
+  "methodology": {
+    "duplicate_normalization": "Unicode NFKC, casefold and whitespace collapse. Punctuation is preserved.",
+    "near_duplicate_detection": "Not performed in this phase.",
+    "raw_text_included_in_report": false
+  },
+  "notes": [
+    "The dataset is described by its publisher as a hybrid synthetic dataset.",
+    "The dataset card and viewer differ on category count. Use the observed CSV distribution as the project source of truth.",
+    "Entity placeholders do not constitute token-level BIO/NER annotations."
+  ],
+  "observed": {
+    "category_distribution": {
+      "ACCOUNT": 5986,
+      "CANCEL": 950,
+      "CONTACT": 1999,
+      "DELIVERY": 1994,
+      "FEEDBACK": 1997,
+      "INVOICE": 1999,
+      "ORDER": 3988,
+      "PAYMENT": 1998,
+      "REFUND": 2992,
+      "SHIPPING": 1970,
+      "SUBSCRIPTION": 999
+    },
+    "columns": [
+      "flags",
+      "instruction",
+      "category",
+      "intent",
+      "response"
+    ],
+    "flag_distribution": {
+      "B": 353,
+      "BCIL": 427,
+      "BCL": 484,
+      "BEL": 533,
+      "BELQ": 242,
+      "BI": 160,
+      "BIL": 2138,
+      "BILM": 521,
+      "BILMQ": 230,
+      "BILP": 363,
+      "BILQ": 1057,
+      "BILQZ": 412,
+      "BILW": 147,
+      "BILZ": 279,
+      "BIQ": 146,
+      "BK": 352,
+      "BKL": 862,
+      "BKLM": 244,
+      "BKLZ": 322,
+      "BL": 5212,
+      "BLM": 1297,
+      "BLMQ": 600,
+      "BLMQZ": 198,
+      "BLMZ": 192,
+      "BLQ": 2467,
+      "BLQZ": 970,
+      "BLW": 309,
+      "BLZ": 902,
+      "BQ": 340,
+      "BQZ": 143
+    },
+    "intent_distribution": {
+      "cancel_order": 998,
+      "change_order": 997,
+      "change_shipping_address": 973,
+      "check_cancellation_fee": 950,
+      "check_invoice": 1000,
+      "check_payment_methods": 999,
+      "check_refund_policy": 997,
+      "complaint": 1000,
+      "contact_customer_service": 1000,
+      "contact_human_agent": 999,
+      "create_account": 997,
+      "delete_account": 995,
+      "delivery_options": 995,
+      "delivery_period": 999,
+      "edit_account": 1000,
+      "get_invoice": 999,
+      "get_refund": 997,
+      "newsletter_subscription": 999,
+      "payment_issue": 999,
+      "place_order": 998,
+      "recover_password": 995,
+      "registration_problems": 999,
+      "review": 997,
+      "set_up_shipping_address": 997,
+      "switch_account": 1000,
+      "track_order": 995,
+      "track_refund": 998
+    },
+    "rows": 26872,
+    "unique_categories": 11,
+    "unique_flag_values": 394,
+    "unique_intents": 27
+  },
+  "quality": {
+    "category_mapping_conflicts": {},
+    "conflicting_intent_duplicate_groups": 0,
+    "duplicate_normalized_instruction_groups": 1187,
+    "duplicate_rows_beyond_first": 2598,
+    "entity_placeholders_in_instruction": {
+      "occurrences": 7042,
+      "types": {
+        "Account Category": 822,
+        "Account Type": 1011,
+        "Currency Symbol": 372,
+        "Delivery City": 234,
+        "Delivery Country": 177,
+        "Invoice Number": 8,
+        "Order Number": 2907,
+        "Person Name": 887,
+        "Refund Amount": 624
+      },
+      "unique_types": 9
+    },
+    "instruction_length": {
+      "maximum": 92,
+      "mean": 46.89,
+      "median": 48.0,
+      "minimum": 6
+    },
+    "missing_values_by_column": {
+      "category": 0,
+      "flags": 0,
+      "instruction": 0,
+      "intent": 0,
+      "response": 0
+    },
+    "rows_in_conflicting_duplicate_groups": 0,
+    "rows_missing_instruction_or_intent": 0,
+    "same_intent_duplicate_groups": 1187
+  },
+  "source_metadata_reference": {
+    "categories_in_current_hf_viewer": 11,
+    "categories_in_dataset_card": 10,
+    "intents": 27,
+    "rows": 26872
+  }
+}

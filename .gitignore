@@ -52,3 +52,14 @@ Thumbs.db
 
 # IDE
 .idea/
+
+# SupportIQ local dataset payloads
+/data/raw/*
+!/data/raw/.gitkeep
+
+# Prepared dataset CSVs and quarantined records
+/data/processed/*.csv
+/data/processed/quarantine.csv
+# SupportIQ local dataset files
+/data/raw/
+/data/processed/*.csv
