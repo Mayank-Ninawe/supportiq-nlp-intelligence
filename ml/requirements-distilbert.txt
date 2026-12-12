@@ -1,0 +1,3 @@
+# Install torch separately from the official PyTorch selector for CPU/CUDA.
+transformers==5.27.1
+scikit-learn==1.9.1

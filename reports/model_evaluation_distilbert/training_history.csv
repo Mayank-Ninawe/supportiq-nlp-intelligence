@@ -1,0 +1,4 @@
+﻿epoch,train_loss,validation_loss,validation_accuracy,validation_macro_precision,validation_macro_recall,validation_macro_f1,validation_weighted_f1,validation_prediction_seconds,validation_latency_ms_per_sample,epoch_seconds,learning_rate_next_step,selected_epoch
+1,0.616468,0.028299,0.994646,0.994616,0.992963,0.993647,0.994632,3.2977,1.358209,298.423,1.4814249752078726e-05,True
+2,0.012156,0.021729,0.996705,0.996458,0.996851,0.996629,0.996708,3.1824,1.310705,283.753,7.407124876039363e-06,True
+3,0.001945,0.015765,0.997529,0.997222,0.997611,0.997397,0.99753,3.2037,1.319461,284.185,0.0,True

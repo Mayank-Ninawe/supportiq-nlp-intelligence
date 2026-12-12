@@ -1,0 +1,12 @@
+{
+  "accuracy": 0.999588,
+  "intent_classes": 27,
+  "loss": 0.005804,
+  "macro_f1": 0.999602,
+  "macro_precision": 0.99963,
+  "macro_recall": 0.999579,
+  "prediction_latency_ms_per_sample": 1.428045,
+  "prediction_total_seconds": 3.467292,
+  "test_rows": 2428,
+  "weighted_f1": 0.999588
+}
