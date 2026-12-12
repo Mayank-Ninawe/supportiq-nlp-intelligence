@@ -1,0 +1,11 @@
+﻿actual_intent,predicted_intent,count
+create_account,delete_account,5
+cancel_order,change_order,2
+get_invoice,check_invoice,2
+get_refund,track_refund,2
+track_order,change_order,2
+check_payment_methods,payment_issue,1
+check_refund_policy,check_cancellation_fee,1
+delete_account,switch_account,1
+registration_problems,create_account,1
+registration_problems,payment_issue,1

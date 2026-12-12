@@ -1,0 +1,4 @@
+﻿intent,precision,recall,f1_score,support
+macro avg,0.992544,0.9917,0.992009,2428
+weighted avg,0.992794,0.992586,0.99259,2428
+accuracy,,,0.992586,2428

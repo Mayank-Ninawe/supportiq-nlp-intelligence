@@ -63,3 +63,6 @@ Thumbs.db
 # SupportIQ local dataset files
 /data/raw/
 /data/processed/*.csv
+
+# SupportIQ trained model artifacts
+/ml/artifacts/
