@@ -1,0 +1,98 @@
+/* SupportIQ design tokens — single source of truth. */
+:root {
+  color-scheme: light;
+
+  /* Brand palette */
+  --sq-carbon: #151b19;
+  --sq-carbon-raised: #202925;
+  --sq-carbon-soft: #29332d;
+  --sq-paper: #f1f0e9;
+  --sq-paper-deep: #e8e7de;
+  --sq-panel: #fbfaf6;
+  --sq-panel-strong: #ffffff;
+  --sq-signal: #c9f36b;
+  --sq-signal-deep: #a9d84b;
+  --sq-alert: #d66e52;
+  --sq-warning: #bd8533;
+  --sq-success: #47765d;
+  --sq-info: #567b8b;
+
+  /* Text and borders */
+  --sq-ink: #202722;
+  --sq-ink-soft: #4d5851;
+  --sq-ink-muted: #737d75;
+  --sq-ink-on-dark: #f4f4ec;
+  --sq-line: #d9dbd1;
+  --sq-line-strong: #c5cabe;
+  --sq-focus: #6a8c33;
+
+  /* Semantic surfaces */
+  --sq-canvas: var(--sq-paper);
+  --sq-surface: var(--sq-panel);
+  --sq-surface-raised: var(--sq-panel-strong);
+  --sq-text: var(--sq-ink);
+  --sq-text-muted: var(--sq-ink-muted);
+  --sq-border: var(--sq-line);
+
+  /* Typography */
+  --sq-font-body: "Instrument Sans Variable", "Segoe UI", sans-serif;
+  --sq-font-data: "IBM Plex Mono", "Cascadia Code", monospace;
+
+  /* Spacing scale: 4px base */
+  --sq-space-1: 0.25rem;
+  --sq-space-2: 0.5rem;
+  --sq-space-3: 0.75rem;
+  --sq-space-4: 1rem;
+  --sq-space-5: 1.25rem;
+  --sq-space-6: 1.5rem;
+  --sq-space-8: 2rem;
+  --sq-space-10: 2.5rem;
+  --sq-space-12: 3rem;
+  --sq-space-16: 4rem;
+  --sq-space-20: 5rem;
+  --sq-space-24: 6rem;
+
+  /* Radius */
+  --sq-radius-sm: 0.375rem;
+  --sq-radius-md: 0.625rem;
+  --sq-radius-lg: 0.875rem;
+  --sq-radius-xl: 1.125rem;
+  --sq-radius-2xl: 1.5rem;
+  --sq-radius-pill: 999px;
+
+  /* Shadows: restrained, no floating-card overload */
+  --sq-shadow-soft: 0 1px 2px rgb(21 27 25 / 0.04), 0 8px 24px rgb(21 27 25 / 0.035);
+  --sq-shadow-raised: 0 12px 36px rgb(21 27 25 / 0.09);
+
+  /* Motion */
+  --sq-ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sq-ease-emphasis: cubic-bezier(0.22, 1, 0.36, 1);
+  --sq-duration-fast: 140ms;
+  --sq-duration-normal: 220ms;
+  --sq-duration-slow: 420ms;
+
+  /* Layout */
+  --sq-content-width: 1200px;
+  --sq-reading-width: 720px;
+  --sq-sidebar-width: 248px;
+  --sq-topbar-height: 68px;
+}
+
+@theme inline {
+  --font-sans: var(--sq-font-body);
+  --font-mono: var(--sq-font-data);
+
+  --color-carbon: var(--sq-carbon);
+  --color-carbon-raised: var(--sq-carbon-raised);
+  --color-paper: var(--sq-paper);
+  --color-panel: var(--sq-panel);
+  --color-signal: var(--sq-signal);
+  --color-alert: var(--sq-alert);
+  --color-ink: var(--sq-ink);
+  --color-ink-soft: var(--sq-ink-soft);
+  --color-ink-muted: var(--sq-ink-muted);
+  --color-line: var(--sq-line);
+  --color-success: var(--sq-success);
+  --color-warning: var(--sq-warning);
+  --color-info: var(--sq-info);
+}
