@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
-  Activity,
   ArrowRight,
   ArrowUpRight,
   BookOpen,
@@ -11,7 +10,6 @@ import {
   ChevronRight,
   CircleHelp,
   Clock3,
-  FileText,
   Gauge,
   Inbox,
   Layers3,
@@ -19,9 +17,10 @@ import {
   MessageSquareText,
   ShieldCheck,
   Sparkles,
-  Workflow,
+  Activity,
 } from "lucide-react";
 import styles from "./workbench.module.css";
+import SignalPrismPanel from "../three/signal-prism-panel";
 
 type ModelMode = "tfidf" | "distilbert" | "both";
 type Feedback = { kind: "error" | "prepared"; message: string } | null;
@@ -340,12 +339,14 @@ export default function Workbench() {
                     Include the problem and any relevant context you have.
                   </span>
                   <span
-                    id="message-count"
-                    className={styles.characterCount}
-                    aria-live="polite"
-                  >
-                    {messageLength.toLocaleString()} / {MAX_MESSAGE_LENGTH.toLocaleString()}
-                  </span>
+  id="message-count"
+  className={styles.characterCount}
+  aria-live="polite"
+>
+  {messageLength.toLocaleString()} /{" "}
+  {MAX_MESSAGE_LENGTH.toLocaleString()}{" "}
+  · {remainingCharacters.toLocaleString()} left
+</span>
                 </div>
 
                 <div className={styles.sampleArea}>
@@ -445,42 +446,15 @@ export default function Workbench() {
             <aside className={styles.guideColumn} aria-label="How SupportIQ works">
               <section className={styles.guidePanel}>
                 <div className={styles.guidePanelHeader}>
-                  <span className={styles.guideKicker}>A SIMPLE REVIEW FLOW</span>
-                  <Workflow size={18} />
+                  <span className={styles.guideKicker}>INTERACTIVE PIPELINE / 3D STUDY</span>
+                  <Activity size={18} />
                 </div>
                 <h2>From message to understanding.</h2>
                 <p className={styles.guideIntro}>
-                  The system separates language analysis from business decisions, so the result stays easier to review.
+                  Explore how customer language becomes a structured support view. Select a stage or a node in the prism to inspect its role.
                 </p>
 
-                <div className={styles.flowList}>
-                  <div className={styles.flowItem}>
-                    <span className={styles.flowNumber}>01</span>
-                    <span className={styles.flowIcon}><FileText size={16} /></span>
-                    <span className={styles.flowCopy}>
-                      <strong>Understand the issue</strong>
-                      <small>Predict the customer&apos;s intent from the message.</small>
-                    </span>
-                  </div>
-                  <div className={styles.flowConnector} />
-                  <div className={styles.flowItem}>
-                    <span className={styles.flowNumber}>02</span>
-                    <span className={styles.flowIcon}><ScanIcon /></span>
-                    <span className={styles.flowCopy}>
-                      <strong>Find useful details</strong>
-                      <small>Identify business objects and structured information.</small>
-                    </span>
-                  </div>
-                  <div className={styles.flowConnector} />
-                  <div className={styles.flowItem}>
-                    <span className={styles.flowNumber}>03</span>
-                    <span className={styles.flowIcon}><Activity size={16} /></span>
-                    <span className={styles.flowCopy}>
-                      <strong>Explain the urgency</strong>
-                      <small>Apply visible business rules to suggest a priority.</small>
-                    </span>
-                  </div>
-                </div>
+                <SignalPrismPanel />
 
                 <div className={styles.guideFootnote}>
                   <Sparkles size={14} />
@@ -533,6 +507,3 @@ export default function Workbench() {
   );
 }
 
-function ScanIcon() {
-  return <Layers3 size={16} />;
-}
