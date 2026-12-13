@@ -9,6 +9,7 @@ from app.schemas.system import (
     TaxonomyResponse,
 )
 from app.services.metrics_service import get_metrics_summary
+from app.services.decision_service import get_decision_policy
 from app.services.model_registry import get_model_registry
 
 router = APIRouter(tags=["System"])
@@ -41,18 +42,20 @@ def get_runtime_health() -> RuntimeHealthResponse:
 @router.get("/taxonomy", response_model=TaxonomyResponse)
 def get_taxonomy() -> TaxonomyResponse:
     intents = get_model_registry().get_intents()
+    policy = get_decision_policy()
     return TaxonomyResponse(
         api_version="v1",
         status="published" if intents else "not_available",
         intents=intents,
-        issue_categories=[],
+        issue_categories=policy["issue_categories"],
         priority_levels=["P1", "P2", "P3", "P4"],
-        priority_policy_status="not_implemented",
+        priority_policy_status="implemented_v1",
         note=(
-            "Intent labels are read from the trained model artifact. Category mapping is not published by this phase. "
-            "P1-P4 are reserved labels only; no priority score or business action is generated."
+            "Intent labels are read from the trained model artifact. Issue categories and priority levels come from "
+            "the manually authored SupportIQ business-policy v1 mapping; this is not a learned category model "
+            "or a verified production taxonomy. No automatic business action is executed."
             if intents
-            else "No local trained model artifact was available to publish intent labels."
+            else "No local trained model artifact was available to publish intent labels; the versioned policy remains readable at /api/v1/decision-policy."
         ),
     )
 

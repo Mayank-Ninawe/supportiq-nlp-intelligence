@@ -13,7 +13,7 @@ class TaxonomyResponse(StrictResponseModel):
     intents: list[str]
     issue_categories: list[str]
     priority_levels: list[Literal["P1", "P2", "P3", "P4"]]
-    priority_policy_status: Literal["not_implemented"] = "not_implemented"
+    priority_policy_status: Literal["not_implemented", "implemented_v1"] = "not_implemented"
     note: str
 
 

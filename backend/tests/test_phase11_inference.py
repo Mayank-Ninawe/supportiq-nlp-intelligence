@@ -205,8 +205,11 @@ class TestPhase11API(unittest.TestCase):
         taxonomy = self.client.get("/api/v1/taxonomy")
         self.assertEqual(info.status_code, 200)
         self.assertTrue(info.json()["inference_enabled"])
-        self.assertEqual(taxonomy.json()["intents"][0], "track_order")
-        self.assertEqual(taxonomy.json()["priority_policy_status"], "not_implemented")
+        taxonomy_body = taxonomy.json()
+        self.assertEqual(taxonomy_body["intents"][0], "track_order")
+        self.assertEqual(taxonomy_body["priority_policy_status"], "implemented_v1")
+        self.assertEqual(len(taxonomy_body["issue_categories"]), 11)
+        self.assertEqual(taxonomy_body["priority_levels"], ["P1", "P2", "P3", "P4"])
 
     def test_both_does_not_return_partial_results_when_a_model_is_missing(self):
         registry_module._registry = MissingDistilBertRegistry()
