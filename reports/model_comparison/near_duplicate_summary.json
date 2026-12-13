@@ -1,0 +1,47 @@
+{
+  "status": "completed_candidate_generation",
+  "dataset_rows": {
+    "train": 19418,
+    "validation": 2428,
+    "test": 2428
+  },
+  "total_rows": 24274,
+  "normalization": "Unicode NFKC + casefold + whitespace collapse; punctuation preserved",
+  "exact_normalized_cross_split_overlap_count": 0,
+  "lexical_method": "character n-gram TF-IDF cosine similarity (char_wb 3-5)",
+  "lexical_threshold": 0.82,
+  "semantic_method": "pinned base DistilBERT last-hidden-state masked mean pooling + cosine similarity",
+  "semantic_threshold": 0.9,
+  "semantic_model_revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+  "semantic_device": "cuda",
+  "top_k_per_query_per_split_pair": 3,
+  "lexical": {
+    "candidate_rows": 11140,
+    "same_intent_candidates": 10988,
+    "different_intent_candidates": 152,
+    "by_split_pair": {
+      "validation_vs_train": 4868,
+      "test_vs_train": 4779,
+      "test_vs_validation": 1493
+    },
+    "manual_review_required": true
+  },
+  "semantic": {
+    "candidate_rows": 21063,
+    "same_intent_candidates": 18560,
+    "different_intent_candidates": 2503,
+    "by_split_pair": {
+      "validation_vs_train": 7177,
+      "test_vs_train": 7198,
+      "test_vs_validation": 6688
+    },
+    "manual_review_required": true
+  },
+  "interpretation": [
+    "Similarity candidates are screening results, not proof of leakage.",
+    "All candidates require manual review before any data exclusion or retraining decision.",
+    "No text content is copied into the report; row numbers refer to the local processed split CSVs.",
+    "The audit does not modify datasets, model artifacts, or previous evaluation results."
+  ],
+  "manual_review_status": "pending"
+}

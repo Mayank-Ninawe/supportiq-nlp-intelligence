@@ -1,0 +1,29 @@
+{
+  "status": "completed",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python_version": "3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]",
+  "torch_version": "2.14.1+cu130",
+  "cuda_runtime": "13.0",
+  "cuda_available": true,
+  "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "torch_threads": 4,
+  "seed": 42,
+  "test_rows_available": 2428,
+  "benchmark_rows_sampled": 512,
+  "single_request_repeats": 100,
+  "warmup_requests": 10,
+  "batch_sizes": [
+    1,
+    8,
+    32
+  ],
+  "batch_repeats": 2,
+  "max_sequence_length": 128,
+  "timing_scope": "includes tokenization and model inference; GPU timing synchronizes CUDA",
+  "memory_scope": "Current Windows process working set at the end of each model benchmark; process peak working set is a run-cumulative high-water mark; PyTorch CUDA peak allocated memory is measured for each DistilBERT device run",
+  "limitations": [
+    "This is a local single-process benchmark, not a production load test.",
+    "No concurrent requests, network, API serialization, or server queueing is measured.",
+    "CPU/GPU results are hardware- and software-environment-specific."
+  ]
+}

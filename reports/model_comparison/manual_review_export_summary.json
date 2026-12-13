@@ -1,0 +1,27 @@
+{
+  "status": "exported_for_manual_review",
+  "source_candidate_rows": {
+    "lexical": 11140,
+    "semantic": 21063
+  },
+  "unique_candidate_pairs_by_method": {
+    "lexical": 11140,
+    "semantic": 21063
+  },
+  "unique_different_intent_candidate_rows": 2655,
+  "priority_sample_rows": 300,
+  "priority_sample_group_counts": {
+    "lexical_different_intent": 152,
+    "lexical_same_intent": 10988,
+    "semantic_different_intent": 2503,
+    "semantic_same_intent": 18560
+  },
+  "manual_review_completed": false,
+  "source_datasets_modified": false,
+  "model_artifacts_modified": false,
+  "files": {
+    "all_cross_intent": "reports\\model_comparison\\manual_review_all_cross_intent.csv",
+    "priority_sample": "reports\\model_comparison\\manual_review_priority_sample.csv"
+  },
+  "note": "Similarity candidates are not proof of leakage. Review actual instruction pairs and labels manually. Lexical and semantic scores are separate, uncalibrated scales."
+}

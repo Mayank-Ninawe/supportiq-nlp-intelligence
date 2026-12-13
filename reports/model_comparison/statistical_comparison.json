@@ -1,0 +1,28 @@
+{
+  "mcnemar_exact_two_sided": {
+    "method": "exact binomial test on discordant paired outcomes",
+    "tfidf_only_correct": 1,
+    "distilbert_only_correct": 18,
+    "discordant_pairs": 19,
+    "p_value": 7.62939453125e-05,
+    "alpha": 0.05,
+    "statistically_significant_at_alpha": true,
+    "interpretation": "Tests whether the two models have equal error probability on paired test examples; it does not establish real-world generalization."
+  },
+  "paired_bootstrap": {
+    "method": "paired nonparametric row bootstrap",
+    "iterations": 2000,
+    "seed": 42,
+    "delta_direction": "DistilBERT minus TF-IDF",
+    "accuracy_delta": {
+      "mean_delta": 0.007031919275123541,
+      "ci_95_lower": 0.0037067545304777516,
+      "ci_95_upper": 0.010708401976935681
+    },
+    "macro_f1_delta": {
+      "mean_delta": 0.007680120091197943,
+      "ci_95_lower": 0.004190592454293568,
+      "ci_95_upper": 0.011739573699229561
+    }
+  }
+}

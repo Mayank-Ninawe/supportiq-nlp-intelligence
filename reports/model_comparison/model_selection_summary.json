@@ -1,0 +1,21 @@
+{
+    "status":  "partial_review_user_accepted",
+    "production_model_selected":  null,
+    "test_rows":  2428,
+    "tfidf_macro_f1":  0.9920088044741762,
+    "distilbert_macro_f1":  0.9996022440243545,
+    "exact_normalized_cross_split_overlaps":  0,
+    "lexical_candidate_rows":  11140,
+    "semantic_candidate_rows":  21063,
+    "documentation":  "docs\\ml\\MODEL_SELECTION_REPORT.md",
+    "manual_review":  {
+                          "independent_domain_expert_validation":  false,
+                          "reviewed_records":  40,
+                          "provenance":  "Assistant-proposed classifications accepted by project owner.",
+                          "priority_sample_records":  300,
+                          "possible_intent_boundary_overlap":  23,
+                          "uncertain":  5,
+                          "related_distinct_request":  12,
+                          "unreviewed_priority_records":  260
+                      }
+}

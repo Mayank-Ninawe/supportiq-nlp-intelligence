@@ -66,3 +66,12 @@ Thumbs.db
 
 # SupportIQ trained model artifacts
 /ml/artifacts/
+
+# Local-only Phase 10 review CSVs containing source instruction text.
+/reports/model_comparison/manual_review_working_copy.csv
+/reports/model_comparison/manual_review_top40.csv
+/reports/model_comparison/manual_review_top40_reviewed.csv
+/reports/model_comparison/manual_review_all_cross_intent.csv
+/reports/model_comparison/manual_review_priority_sample.csv
+/reports/model_comparison/semantic_different_intent_top100.csv
+/reports/model_comparison/lexical_different_intent_top100.csv
