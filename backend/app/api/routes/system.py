@@ -5,70 +5,94 @@ from app.schemas.system import (
     MetricsResponse,
     ModelInfoResponse,
     ModelSummary,
+    RuntimeHealthResponse,
     TaxonomyResponse,
 )
+from app.services.metrics_service import get_metrics_summary
+from app.services.model_registry import get_model_registry
 
 router = APIRouter(tags=["System"])
 
 
+@router.get("/health", response_model=RuntimeHealthResponse)
+def get_runtime_health() -> RuntimeHealthResponse:
+    statuses = get_model_registry().get_model_status(load=True)
+    available = [item["id"] for item in statuses if item["available"]]
+    unavailable = [item["id"] for item in statuses if not item["available"]]
+    if len(available) == 2:
+        state = "ready"
+    elif available:
+        state = "degraded"
+    else:
+        state = "unavailable"
+    return RuntimeHealthResponse(
+        api_version="v1",
+        status=state,
+        inference_enabled=bool(available),
+        available_models=available,
+        unavailable_models=unavailable,
+        note=(
+            "Model availability is reported from local artifacts. The API remains live when a model is unavailable; "
+            "requests for that model return a structured 503 error."
+        ),
+    )
+
+
 @router.get("/taxonomy", response_model=TaxonomyResponse)
-async def get_taxonomy():
-    # Intent/category labels are intentionally empty until the selected
-    # dataset has been downloaded and audited.
+def get_taxonomy() -> TaxonomyResponse:
+    intents = get_model_registry().get_intents()
     return TaxonomyResponse(
         api_version="v1",
-        status="pending_dataset_audit",
-        intents=[],
+        status="published" if intents else "not_available",
+        intents=intents,
         issue_categories=[],
         priority_levels=["P1", "P2", "P3", "P4"],
+        priority_policy_status="not_implemented",
         note=(
-            "Intent labels and issue categories will be published only after "
-            "the selected dataset has been inspected."
+            "Intent labels are read from the trained model artifact. Category mapping is not published by this phase. "
+            "P1-P4 are reserved labels only; no priority score or business action is generated."
+            if intents
+            else "No local trained model artifact was available to publish intent labels."
         ),
     )
 
 
 @router.get("/examples", response_model=ExamplesResponse)
-async def get_examples():
-    # No examples are published by this endpoint yet. The frontend's current
-    # local sample tickets are not represented as dataset-backed examples.
+def get_examples() -> ExamplesResponse:
     return ExamplesResponse(
         status="pending_curated_examples",
         examples=[],
-        note="Curated API examples will be added after dataset review.",
+        note="Curated API examples will be added after separate example review.",
     )
 
 
 @router.get("/model-info", response_model=ModelInfoResponse)
-async def get_model_info():
+def get_model_info() -> ModelInfoResponse:
+    statuses = get_model_registry().get_model_status(load=True)
+    models = [ModelSummary(**item) for item in statuses]
+    available = sum(1 for item in statuses if item["available"])
     return ModelInfoResponse(
         api_version="v1",
-        inference_enabled=False,
-        models=[
-            ModelSummary(
-                id="tfidf",
-                name="TF-IDF + Logistic Regression",
-                status="not_trained",
-                available=False,
-            ),
-            ModelSummary(
-                id="distilbert",
-                name="Fine-tuned DistilBERT",
-                status="not_trained",
-                available=False,
-            ),
-        ],
-        note="No trained model artifact is registered for inference yet.",
+        inference_enabled=available > 0,
+        models=models,
+        note=(
+            f"{available} of {len(statuses)} local model providers are loaded. No production winner is selected."
+        ),
     )
 
 
 @router.get("/metrics", response_model=MetricsResponse)
-async def get_metrics():
-    return MetricsResponse(
-        status="not_evaluated",
-        models=[],
-        note=(
-            "Evaluation metrics will appear after reproducible test-set "
-            "evaluation has been completed."
-        ),
-    )
+def get_metrics() -> MetricsResponse:
+    try:
+        payload = get_metrics_summary()
+    except RuntimeError as exc:
+        # The shared error handler returns a safe message and request id.
+        from app.core.errors import SupportIQAPIError
+
+        raise SupportIQAPIError(
+            status_code=503,
+            code="METRICS_UNAVAILABLE",
+            message="The published evaluation summary could not be read.",
+            details={"reason": "invalid_or_unreadable_summary"},
+        ) from exc
+    return MetricsResponse(**payload)

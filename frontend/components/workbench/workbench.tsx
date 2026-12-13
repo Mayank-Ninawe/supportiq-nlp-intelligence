@@ -27,6 +27,7 @@ import {
   requestAnalysis,
   SupportIQApiError,
 } from "../../lib/supportiq-api";
+import type { AnalysisResponse } from "../../lib/supportiq-api";
 
 type ModelMode = "tfidf" | "distilbert" | "both";
 type Feedback = {
@@ -179,6 +180,7 @@ export default function Workbench() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiStatus, setApiStatus] = useState<ApiStatus>("checking");
   const [inferenceAvailable, setInferenceAvailable] = useState(false);
+  const [analysisResult, setAnalysisResult] = useState<AnalysisResponse | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -241,12 +243,14 @@ export default function Workbench() {
     setMessage(sample.text);
     setSelectedSample(sample.id);
     setFeedback(null);
+    setAnalysisResult(null);
   }
 
   function handleMessageChange(value: string) {
     setMessage(value);
     setSelectedSample(null);
     setFeedback(null);
+    setAnalysisResult(null);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -276,16 +280,18 @@ export default function Workbench() {
     setFeedback(null);
 
     try {
-      await requestAnalysis({
+      const result = await requestAnalysis({
         text: normalizedMessage,
         model: modelMode,
       });
 
+      setAnalysisResult(result);
       setApiStatus("connected");
+      setInferenceAvailable(true);
       setFeedback({
         kind: "success",
-        message:
-          "The API returned a successful response. This build will not display a prediction until the analysis response schema is implemented and validated.",
+        message: "Intent classification completed. Review the model output below.",
+        requestId: result.request_id,
       });
     } catch (error) {
       if (error instanceof SupportIQApiError) {
@@ -325,6 +331,7 @@ export default function Workbench() {
     setMessage("");
     setSelectedSample(null);
     setFeedback(null);
+    setAnalysisResult(null);
   }
 
   return (
@@ -519,6 +526,7 @@ export default function Workbench() {
                       onClick={() => {
                         setModelMode(option.value);
                         setFeedback(null);
+                        setAnalysisResult(null);
                       }}
                       aria-pressed={modelMode === option.value}
                     >
@@ -590,7 +598,72 @@ export default function Workbench() {
                   </div>
                 ) : null}
               </form>
-
+              {analysisResult ? (
+                <section
+                  className={styles.analysisResultPanel}
+                  aria-labelledby="analysis-result-title"
+                  aria-live="polite"
+                >
+                  <div className={styles.analysisResultHeader}>
+                    <div>
+                      <span className={styles.analysisResultEyebrow}>LIVE MODEL OUTPUT</span>
+                      <h2 id="analysis-result-title">Intent classification</h2>
+                    </div>
+                    <span className={styles.analysisResultCount}>
+                      {Object.keys(analysisResult.model_results).length} PROVIDER(S)
+                    </span>
+                  </div>
+                  <div className={styles.predictionGrid}>
+                    {Object.entries(analysisResult.model_results).map(([modelId, prediction]) => {
+                      if (!prediction) return null;
+                      const modelLabel =
+                        modelId === "tfidf" ? "TF-IDF + Logistic Regression" : "Fine-tuned DistilBERT";
+                      return (
+                        <article className={styles.predictionCard} key={modelId}>
+                          <div className={styles.predictionCardHeader}>
+                            <span>{modelLabel}</span>
+                            <span className={styles.predictionDevice}>{prediction.device.toUpperCase()}</span>
+                          </div>
+                          <span className={styles.predictionLabel}>PREDICTED INTENT</span>
+                          <strong className={styles.predictedIntent}>
+                            {prediction.intent.replace(/_/g, " ")}
+                          </strong>
+                          <div className={styles.predictionScoreRow}>
+                            <span>Top prediction score</span>
+                            <strong>
+                              {prediction.score === null
+                                ? "Not available"
+                                : `${(prediction.score * 100).toFixed(2)}%`}
+                            </strong>
+                          </div>
+                          <div className={styles.topKHeading}>RANKED INTENTS</div>
+                          <div className={styles.topKList}>
+                            {prediction.top_k.map((item, index) => (
+                              <div className={styles.topKRow} key={`${item.intent}-${index}`}>
+                                <span>{index + 1}. {item.intent.replace(/_/g, " ")}</span>
+                                <span>{(item.score * 100).toFixed(2)}%</span>
+                              </div>
+                            ))}
+                          </div>
+                          <div className={styles.predictionMeta}>
+                            <span>{prediction.latency_ms.toFixed(2)} ms</span>
+                            <span title={prediction.model_version}>{prediction.model_version}</span>
+                          </div>
+                          <p className={styles.scoreDisclaimer}>
+                            {prediction.score_semantics === "uncalibrated_probability"
+                              ? "Uncalibrated model probability; not calibrated confidence."
+                              : "A probability score was not provided by this model."}
+                          </p>
+                        </article>
+                      );
+                    })}
+                  </div>
+                  <p className={styles.analysisScopeNote}>{analysisResult.note}</p>
+                  <div className={styles.analysisRequestMeta}>
+                    REQUEST ID: {analysisResult.request_id}
+                  </div>
+                </section>
+              ) : null}
               <div className={styles.privacyStrip}>
                 <LockKeyhole size={15} />
                 <p>
@@ -647,7 +720,7 @@ export default function Workbench() {
                 <span className={styles.noteIcon}><Clock3 size={15} /></span>
                 <span>
                   <strong>Current build stage</strong>
-                  <small>{selectedModel?.shortName} selected · Local input preparation only</small>
+                  <small>{selectedModel?.shortName} selected · Live intent classification</small>
                 </span>
               </div>
             </aside>

@@ -1398,3 +1398,173 @@
   font-size: 9px;
   overflow-wrap: anywhere;
 }
+
+/* PHASE 11 - LIVE INTENT INFERENCE RESULTS */
+.analysisResultPanel {
+  margin-top: 15px;
+  padding: 22px;
+  border: 1px solid var(--sq-line);
+  border-radius: var(--sq-radius-xl);
+  background: var(--sq-surface);
+  box-shadow: var(--sq-shadow-soft);
+}
+.analysisResultHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 16px;
+}
+.analysisResultEyebrow,
+.predictionLabel,
+.topKHeading,
+.analysisRequestMeta {
+  color: #7b8778;
+  font-family: var(--sq-font-data);
+  font-size: 8px;
+  letter-spacing: 0.075em;
+}
+.analysisResultHeader h2 {
+  margin: 6px 0 0;
+  color: var(--sq-carbon);
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.05em;
+}
+.analysisResultCount,
+.predictionDevice {
+  flex: 0 0 auto;
+  padding: 6px 8px;
+  border: 1px solid #dce2d0;
+  border-radius: 5px;
+  background: #f2f5ec;
+  color: #657b4c;
+  font-family: var(--sq-font-data);
+  font-size: 7px;
+  letter-spacing: 0.06em;
+}
+.predictionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+.predictionCard {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e0e4da;
+  border-radius: 10px;
+  background: #fffefa;
+}
+.predictionCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 25px;
+  margin-bottom: 17px;
+  color: #556054;
+  font-size: 10px;
+  font-weight: 650;
+}
+.predictionLabel {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 7px;
+}
+.predictedIntent {
+  display: block;
+  color: var(--sq-carbon);
+  font-size: clamp(17px, 2vw, 23px);
+  font-weight: 680;
+  letter-spacing: -0.055em;
+  line-height: 1.2;
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+.predictionScoreRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 15px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid #e8eae3;
+  color: #7d877a;
+  font-size: 9px;
+}
+.predictionScoreRow strong {
+  color: #526b36;
+  font-family: var(--sq-font-data);
+  font-size: 11px;
+}
+.topKHeading {
+  margin: 12px 0 5px;
+  font-size: 7px;
+}
+.topKList {
+  display: grid;
+  gap: 6px;
+}
+.topKRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #687366;
+  font-size: 9px;
+}
+.topKRow span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-transform: capitalize;
+}
+.topKRow span:last-child {
+  flex: 0 0 auto;
+  color: #596d43;
+  font-family: var(--sq-font-data);
+}
+.predictionMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 13px;
+  padding-top: 10px;
+  border-top: 1px solid #e8eae3;
+  color: #8a9387;
+  font-family: var(--sq-font-data);
+  font-size: 7px;
+}
+.predictionMeta span:last-child {
+  max-width: 65%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scoreDisclaimer,
+.analysisScopeNote {
+  margin: 9px 0 0;
+  color: #899287;
+  font-size: 8px;
+  line-height: 1.5;
+}
+.analysisScopeNote {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e6e9df;
+  font-size: 9px;
+}
+.analysisRequestMeta {
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+  font-size: 7px;
+}
+@media (max-width: 620px) {
+  .analysisResultPanel {
+    padding: 16px 13px;
+  }
+  .predictionGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .analysisResultHeader h2 {
+    font-size: 19px;
+  }
+}
