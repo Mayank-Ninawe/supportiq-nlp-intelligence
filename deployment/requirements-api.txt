@@ -1,0 +1,8 @@
+# CPU-only PyTorch wheel for the Render CPU inference service.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+
+# The API imports these at model load / artifact download time.
+transformers>=5.0,<6.0
+huggingface_hub>=1.0,<2.0
+safetensors>=0.5,<1.0

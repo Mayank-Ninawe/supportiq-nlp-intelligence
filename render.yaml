@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: supportiq-api
+    runtime: python
+    region: singapore
+    plan: 1c-2g
+    branch: main
+    buildCommand: >-
+      python -m pip install --upgrade pip &&
+      python -m pip install -r backend/requirements.txt -r ml/requirements.txt -r deployment/requirements-api.txt
+    startCommand: bash deployment/scripts/start_render.sh
+    healthCheckPath: /health/live
+    disk:
+      name: supportiq-model-cache
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: SUPPORTIQ_DISTILBERT_DEVICE
+        value: cpu
+      - key: SUPPORTIQ_MODEL_MAX_LENGTH
+        value: "128"
+      - key: HF_HOME
+        value: /var/data/huggingface
+      - key: HF_HUB_DISABLE_TELEMETRY
+        value: "1"
+      - key: TOKENIZERS_PARALLELISM
+        value: "false"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: MKL_NUM_THREADS
+        value: "1"
+      - key: HF_MODEL_REPO_ID
+        sync: false
+      - key: HF_MODEL_REVISION
+        sync: false
+      - key: HF_TOKEN
+        sync: false
+      - key: SUPPORTIQ_CORS_ORIGINS
+        sync: false

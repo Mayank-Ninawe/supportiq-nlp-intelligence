@@ -2,9 +2,7 @@
 
 ## Transformer-Based Customer Support Intelligence Platform
 
-SupportIQ is an NLP application designed to analyze
-unstructured customer-support messages and extract
-meaningful business information.
+SupportIQ is an NLP application designed to analyze unstructured customer-support messages and extract meaningful business information.
 
 ## Project Objectives
 
@@ -38,9 +36,9 @@ meaningful business information.
 - ONNX Runtime
 
 ### Deployment
-- Vercel
-- Render
-- Hugging Face Hub
+- Vercel (frontend)
+- Render (FastAPI API, Singapore region)
+- Hugging Face Hub (private model-artifact repository)
 
 ## Repository Structure
 
@@ -51,13 +49,13 @@ meaningful business information.
 - contracts/: API contracts
 - docs/: Technical documentation
 - assets/: Project visual assets
-- deployment/: Deployment configurations
+- deployment/: Deployment configurations and scripts
 
 ## Development Status
 
-Current completed milestone: Phase 14 - Full-stack Integration & Testing. Next: Phase 15 - Production Deployment & Finalization.
+Current implementation milestone: Phase 15 - Production Deployment & Finalization.
 
-The SupportIQ Workbench is being connected to the versioned FastAPI service. Machine-learning models are not yet trained or registered. Valid analysis requests therefore receive an explicit unavailable response; the application does not fabricate predictions or evaluation metrics.
+Deployment configuration is prepared. External platform setup, private model-artifact publication, production URLs, and live acceptance remain explicit release gates; this README does not claim that a live deployment already exists.
 
 ## Local Development
 
@@ -78,3 +76,4 @@ Backend:
 - Modular architecture.
 - Explainable business rules.
 - Privacy-conscious handling of ticket text.
+- Model artifacts and credentials stay outside Git and browser bundles.
