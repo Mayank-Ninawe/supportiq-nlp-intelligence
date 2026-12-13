@@ -17,5 +17,6 @@
                           "uncertain":  5,
                           "related_distinct_request":  12,
                           "unreviewed_priority_records":  260
-                      }
+                      },
+    "manual_review_evidence":  "reports/model_comparison/manual_review_decision_summary.json"
 }

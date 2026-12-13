@@ -32,3 +32,11 @@
 ## Selection policy
 
 The generated report is intentionally marked `HUMAN REVIEW REQUIRED`. It does not automatically choose a production model. Final selection must consider data-similarity findings, per-intent errors, paired evaluation, CPU p95 latency, memory, artifact size and the actual deployment environment.
+
+## Manual-review provenance
+
+The project owner accepted 40 assistant-assisted preliminary classifications: 20 semantic and 20 lexical cross-intent candidate pairs.
+
+The accepted classifications consist of 23 possible intent-boundary overlaps, 12 related but distinct requests and 5 uncertain requests.
+
+This review is partial, not independent domain-expert validation. It does not establish confirmed data leakage or authorize automatic dataset deletion or relabelling.

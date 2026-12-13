@@ -170,3 +170,15 @@ The model-selection document is generated at `docs/ml/MODEL_SELECTION_REPORT.md`
 ## Git policy
 
 Stage only the intended Phase 10 scripts, tests, README, model-selection report and `reports/model_comparison/` evidence after review. Never stage `/data/raw/`, `/data/processed/*.csv`, or `/ml/artifacts/`. Do not begin FastAPI integration as part of Phase 10.
+
+## Accepted manual-review status
+
+- Reviewed candidate pairs: 40.
+- Possible intent-boundary overlaps: 23.
+- Related but distinct requests: 12.
+- Uncertain requests: 5.
+- Unreviewed priority-sample records: 260.
+- Independent domain-expert validation: not performed.
+- The classifications do not establish confirmed data leakage.
+
+Instruction-bearing review working files remain local-only. The committed evidence contains row references, labels and accepted classifications, without source instruction text.
