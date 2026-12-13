@@ -55,7 +55,7 @@ meaningful business information.
 
 ## Development Status
 
-Current milestone: Phase 6 - Frontend-to-Backend Integration.
+Current completed milestone: Phase 14 - Full-stack Integration & Testing. Next: Phase 15 - Production Deployment & Finalization.
 
 The SupportIQ Workbench is being connected to the versioned FastAPI service. Machine-learning models are not yet trained or registered. Valid analysis requests therefore receive an explicit unavailable response; the application does not fabricate predictions or evaluation metrics.
 

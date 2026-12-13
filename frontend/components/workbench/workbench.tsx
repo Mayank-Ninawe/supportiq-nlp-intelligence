@@ -22,12 +22,13 @@ import {
 import styles from "./workbench.module.css";
 import SignalPrismPanel from "../three/signal-prism-panel";
 import {
-  getModelInfo,
+  getCapabilities,
   getReadiness,
-  requestAnalysis,
+  requestBusinessDecision,
   SupportIQApiError,
 } from "../../lib/supportiq-api";
-import type { AnalysisResponse } from "../../lib/supportiq-api";
+import type { BusinessDecisionResponse } from "../../lib/supportiq-api";
+import BusinessDecisionResults from "./business-decision-results";
 
 type ModelMode = "tfidf" | "distilbert" | "both";
 type Feedback = {
@@ -180,7 +181,7 @@ export default function Workbench() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiStatus, setApiStatus] = useState<ApiStatus>("checking");
   const [inferenceAvailable, setInferenceAvailable] = useState(false);
-  const [analysisResult, setAnalysisResult] = useState<AnalysisResponse | null>(null);
+  const [analysisResult, setAnalysisResult] = useState<BusinessDecisionResponse | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -188,9 +189,9 @@ export default function Workbench() {
 
     async function checkApiStatus() {
       try {
-        const [readiness, modelInfo] = await Promise.all([
+        const [readiness, capabilities] = await Promise.all([
           getReadiness(controller.signal),
-          getModelInfo(controller.signal),
+          getCapabilities(controller.signal),
         ]);
 
         if (!isMounted) return;
@@ -198,10 +199,16 @@ export default function Workbench() {
         const isReady = readiness.status === "ready";
 
         setApiStatus(isReady ? "connected" : "offline");
+        const requiredModulesReady = ["information_extraction", "business_intelligence"].every(
+          (moduleId) => capabilities.modules.some(
+            (module) => module.module_id === moduleId && module.status === "active",
+          ),
+        );
         setInferenceAvailable(
           isReady &&
             readiness.capabilities.analysis &&
-            modelInfo.inference_enabled,
+            capabilities.inference_status !== "unavailable" &&
+            requiredModulesReady,
         );
       } catch {
         if (!isMounted) return;
@@ -234,8 +241,8 @@ export default function Workbench() {
       : apiStatus === "offline"
         ? "model status unavailable"
         : inferenceAvailable
-          ? "inference ready"
-          : "models not registered";
+          ? "inference available"
+          : "inference unavailable";
   const messageLength = message.length;
   const remainingCharacters = MAX_MESSAGE_LENGTH - messageLength;
 
@@ -280,7 +287,7 @@ export default function Workbench() {
     setFeedback(null);
 
     try {
-      const result = await requestAnalysis({
+      const result = await requestBusinessDecision({
         text: normalizedMessage,
         model: modelMode,
       });
@@ -290,7 +297,9 @@ export default function Workbench() {
       setInferenceAvailable(true);
       setFeedback({
         kind: "success",
-        message: "Intent classification completed. Review the model output below.",
+        message: result.needs_review
+          ? "Decision generated. Human review is required before acting on this result."
+          : "Business-intelligence analysis completed. Review the evidence and policy rationale below.",
         requestId: result.request_id,
       });
     } catch (error) {
@@ -298,11 +307,10 @@ export default function Workbench() {
         setApiStatus("connected");
 
         if (error.status === 503) {
-          setInferenceAvailable(false);
           setFeedback({
             kind: "unavailable",
             message:
-              "The API received your request, but the analysis pipeline is not configured. No model ran and no prediction was generated.",
+              "The API received your request, but one or more selected model providers could not complete the analysis. No complete business-intelligence decision was returned.",
             code: error.code,
             requestId: error.requestId ?? undefined,
           });
@@ -429,7 +437,7 @@ export default function Workbench() {
                 Start with the customer&apos;s <em>words.</em>
               </h1>
               <p>
-                Submit a customer-support message to the versioned API. The workbench reports service and model availability without inventing a prediction.
+                Submit a customer-support message to run classification, information extraction and explainable business policy. Every output includes its evidence and review status.
               </p>
             </div>
             <div className={styles.introAside}>
@@ -599,70 +607,7 @@ export default function Workbench() {
                 ) : null}
               </form>
               {analysisResult ? (
-                <section
-                  className={styles.analysisResultPanel}
-                  aria-labelledby="analysis-result-title"
-                  aria-live="polite"
-                >
-                  <div className={styles.analysisResultHeader}>
-                    <div>
-                      <span className={styles.analysisResultEyebrow}>LIVE MODEL OUTPUT</span>
-                      <h2 id="analysis-result-title">Intent classification</h2>
-                    </div>
-                    <span className={styles.analysisResultCount}>
-                      {Object.keys(analysisResult.model_results).length} PROVIDER(S)
-                    </span>
-                  </div>
-                  <div className={styles.predictionGrid}>
-                    {Object.entries(analysisResult.model_results).map(([modelId, prediction]) => {
-                      if (!prediction) return null;
-                      const modelLabel =
-                        modelId === "tfidf" ? "TF-IDF + Logistic Regression" : "Fine-tuned DistilBERT";
-                      return (
-                        <article className={styles.predictionCard} key={modelId}>
-                          <div className={styles.predictionCardHeader}>
-                            <span>{modelLabel}</span>
-                            <span className={styles.predictionDevice}>{prediction.device.toUpperCase()}</span>
-                          </div>
-                          <span className={styles.predictionLabel}>PREDICTED INTENT</span>
-                          <strong className={styles.predictedIntent}>
-                            {prediction.intent.replace(/_/g, " ")}
-                          </strong>
-                          <div className={styles.predictionScoreRow}>
-                            <span>Top prediction score</span>
-                            <strong>
-                              {prediction.score === null
-                                ? "Not available"
-                                : `${(prediction.score * 100).toFixed(2)}%`}
-                            </strong>
-                          </div>
-                          <div className={styles.topKHeading}>RANKED INTENTS</div>
-                          <div className={styles.topKList}>
-                            {prediction.top_k.map((item, index) => (
-                              <div className={styles.topKRow} key={`${item.intent}-${index}`}>
-                                <span>{index + 1}. {item.intent.replace(/_/g, " ")}</span>
-                                <span>{(item.score * 100).toFixed(2)}%</span>
-                              </div>
-                            ))}
-                          </div>
-                          <div className={styles.predictionMeta}>
-                            <span>{prediction.latency_ms.toFixed(2)} ms</span>
-                            <span title={prediction.model_version}>{prediction.model_version}</span>
-                          </div>
-                          <p className={styles.scoreDisclaimer}>
-                            {prediction.score_semantics === "uncalibrated_probability"
-                              ? "Uncalibrated model probability; not calibrated confidence."
-                              : "A probability score was not provided by this model."}
-                          </p>
-                        </article>
-                      );
-                    })}
-                  </div>
-                  <p className={styles.analysisScopeNote}>{analysisResult.note}</p>
-                  <div className={styles.analysisRequestMeta}>
-                    REQUEST ID: {analysisResult.request_id}
-                  </div>
-                </section>
+                <BusinessDecisionResults result={analysisResult} />
               ) : null}
               <div className={styles.privacyStrip}>
                 <LockKeyhole size={15} />
@@ -694,7 +639,7 @@ export default function Workbench() {
               <section className={styles.outputPanel}>
                 <div className={styles.outputPanelTop}>
                   <span className={styles.guideKicker}>WHAT YOU WILL SEE</span>
-                  <span className={styles.outputIllustrative}>PLANNED OUTPUT</span>
+                  <span className={styles.outputIllustrative}>LIVE OUTPUT</span>
                 </div>
                 <div className={styles.outputRow}>
                   <span className={styles.outputIcon}><MessageSquareText size={15} /></span>
@@ -712,7 +657,7 @@ export default function Workbench() {
                   <ArrowUpRight size={14} />
                 </div>
                 <p className={styles.outputDisclaimer}>
-                  These are planned output types. No live prediction is available until a trained model is registered.
+                  Live output combines local classifier results, extracted evidence and the versioned decision policy. Review flags must be respected.
                 </p>
               </section>
 
@@ -720,7 +665,7 @@ export default function Workbench() {
                 <span className={styles.noteIcon}><Clock3 size={15} /></span>
                 <span>
                   <strong>Current build stage</strong>
-                  <small>{selectedModel?.shortName} selected · Live intent classification</small>
+                  <small>{selectedModel?.shortName} selected · Full business-intelligence workflow</small>
                 </span>
               </div>
             </aside>

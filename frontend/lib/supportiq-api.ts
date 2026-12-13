@@ -124,6 +124,205 @@ function isAnalysisResponse(value: unknown): value is AnalysisResponse {
   );
 }
 
+export type InferenceAvailability = "ready" | "degraded" | "unavailable";
+
+export interface CapabilityModule {
+  module_id: string;
+  status: string;
+  version: string | null;
+  details: string[];
+}
+
+export interface CapabilityModelProvider {
+  model_id: "tfidf" | "distilbert";
+  name: string;
+  status: string;
+  available: boolean;
+  model_version?: string | null;
+  device?: "cpu" | "cuda" | null;
+  error_code?: string | null;
+}
+
+export interface CapabilitiesResponse {
+  inference_status: InferenceAvailability;
+  modules: CapabilityModule[];
+  model_providers: CapabilityModelProvider[];
+  endpoints: Array<{ method: string; path: string; module_id: string; purpose: string }>;
+  policy_version: string;
+  taxonomy_version: string;
+  extractor_version: string;
+  production_model_selected: string | null;
+  note: string;
+}
+
+export interface BusinessDecisionRequest {
+  text: string;
+  model: ModelMode;
+  decision_model?: "tfidf" | "distilbert" | null;
+}
+
+export interface BusinessObjectMatch {
+  entity_type: "BUSINESS_OBJECT";
+  canonical_value: string;
+  matched_text: string;
+  start: number;
+  end: number;
+}
+
+export interface StructuredSlotMatch {
+  slot_type: "TRANSACTION_ID" | "ORDER_ID" | "INVOICE_ID" | "AMOUNT" | "DATE";
+  text: string;
+  normalized_value: string;
+  pattern_id: string;
+  start: number;
+  end: number;
+}
+
+export interface SignalMatch {
+  signal_code: string;
+  matched_text: string;
+  start: number;
+  end: number;
+}
+
+export interface DecisionSignalAssessment extends SignalMatch {
+  status: "active" | "negated" | "resolved";
+  status_reason: string;
+}
+
+export interface BusinessDecisionResponse {
+  request_id: string;
+  policy_version: string;
+  taxonomy_version: string;
+  model_results: Partial<Record<"tfidf" | "distilbert", ModelPrediction>>;
+  model_agreement: "single_model" | "agreement" | "disagreement";
+  selected_model: "tfidf" | "distilbert" | "consensus" | null;
+  base_intent: string | null;
+  refined_intent: string | null;
+  final_intent: string | null;
+  issue_category: string | null;
+  refinement_rule_id: string | null;
+  refinement_explanation: string;
+  signal_assessments: DecisionSignalAssessment[];
+  extraction: {
+    business_objects: BusinessObjectMatch[];
+    slots: StructuredSlotMatch[];
+    signals: SignalMatch[];
+    counts: { business_objects: number; structured_slots: number; signals: number };
+  };
+  ranking_margin: number | null;
+  ranking_margin_semantics: string;
+  priority: "P1" | "P2" | "P3" | "P4";
+  priority_rule_id: string;
+  priority_explanation: string;
+  priority_evidence: DecisionSignalAssessment[];
+  decision_reasons: Array<{ code: string; message: string }>;
+  needs_review: boolean;
+  needs_review_reasons: string[];
+  decision_status: "classified" | "needs_review" | "unresolved";
+  result_scope: "business_intelligence_decision";
+  status: "success";
+  note: string;
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+function isSpan(
+  value: unknown,
+  matchedField: "matched_text" | "text",
+): value is Record<string, unknown> {
+  return (
+    isRecord(value) &&
+    typeof value[matchedField] === "string" &&
+    typeof value.start === "number" &&
+    typeof value.end === "number" &&
+    Number.isInteger(value.start) &&
+    Number.isInteger(value.end) &&
+    value.start >= 0 &&
+    value.end > value.start
+  );
+}
+
+function isDecisionSignalAssessment(value: unknown): boolean {
+  return (
+    isSpan(value, "matched_text") &&
+    typeof value.signal_code === "string" &&
+    ["active", "negated", "resolved"].includes(String(value.status)) &&
+    typeof value.status_reason === "string"
+  );
+}
+
+function isBusinessDecisionResponse(value: unknown): value is BusinessDecisionResponse {
+  if (!isRecord(value) || !isRecord(value.model_results) || !isRecord(value.extraction)) return false;
+  const modelEntries = Object.entries(value.model_results);
+  const extraction = value.extraction;
+  const counts = extraction.counts;
+  return (
+    typeof value.request_id === "string" &&
+    typeof value.policy_version === "string" &&
+    typeof value.taxonomy_version === "string" &&
+    modelEntries.length > 0 &&
+    modelEntries.every(([id, prediction]) =>
+      (id === "tfidf" || id === "distilbert") && isModelPrediction(prediction)
+    ) &&
+    ["single_model", "agreement", "disagreement"].includes(String(value.model_agreement)) &&
+    (value.selected_model === null || ["tfidf", "distilbert", "consensus"].includes(String(value.selected_model))) &&
+    (value.base_intent === null || typeof value.base_intent === "string") &&
+    (value.refined_intent === null || typeof value.refined_intent === "string") &&
+    (value.final_intent === null || typeof value.final_intent === "string") &&
+    (value.issue_category === null || typeof value.issue_category === "string") &&
+    (value.refinement_rule_id === null || typeof value.refinement_rule_id === "string") &&
+    typeof value.refinement_explanation === "string" &&
+    Array.isArray(value.signal_assessments) && value.signal_assessments.every(isDecisionSignalAssessment) &&
+    Array.isArray(extraction.business_objects) && extraction.business_objects.every((item) => isSpan(item, "matched_text")) &&
+    extraction.business_objects.every((item) => item.entity_type === "BUSINESS_OBJECT" && typeof item.canonical_value === "string") &&
+    Array.isArray(extraction.slots) && extraction.slots.every((item) => isSpan(item, "text")) &&
+    extraction.slots.every((item) => typeof item.slot_type === "string" && typeof item.normalized_value === "string" && typeof item.pattern_id === "string") &&
+    Array.isArray(extraction.signals) && extraction.signals.every((item) => isSpan(item, "matched_text")) &&
+    extraction.signals.every((item) => typeof item.signal_code === "string") &&
+    isRecord(counts) && Number.isInteger(counts.business_objects) && Number.isInteger(counts.structured_slots) && Number.isInteger(counts.signals) &&
+    (value.ranking_margin === null || (typeof value.ranking_margin === "number" && Number.isFinite(value.ranking_margin))) &&
+    typeof value.ranking_margin_semantics === "string" &&
+    ["P1", "P2", "P3", "P4"].includes(String(value.priority)) &&
+    typeof value.priority_rule_id === "string" &&
+    typeof value.priority_explanation === "string" &&
+    Array.isArray(value.priority_evidence) && value.priority_evidence.every(isDecisionSignalAssessment) &&
+    Array.isArray(value.decision_reasons) && value.decision_reasons.every((item) => isRecord(item) && typeof item.code === "string" && typeof item.message === "string") &&
+    typeof value.needs_review === "boolean" &&
+    isStringArray(value.needs_review_reasons) &&
+    ["classified", "needs_review", "unresolved"].includes(String(value.decision_status)) &&
+    value.result_scope === "business_intelligence_decision" &&
+    value.status === "success" &&
+    typeof value.note === "string"
+  );
+}
+
+function isCapabilitiesResponse(value: unknown): value is CapabilitiesResponse {
+  if (!isRecord(value)) return false;
+  return (
+    ["ready", "degraded", "unavailable"].includes(String(value.inference_status)) &&
+    Array.isArray(value.modules) && value.modules.every((item) =>
+      isRecord(item) && typeof item.module_id === "string" && typeof item.status === "string" &&
+      (item.version === null || typeof item.version === "string") && isStringArray(item.details)
+    ) &&
+    Array.isArray(value.model_providers) && value.model_providers.every((item) =>
+      isRecord(item) && ["tfidf", "distilbert"].includes(String(item.model_id)) &&
+      typeof item.name === "string" && typeof item.status === "string" && typeof item.available === "boolean"
+    ) &&
+    Array.isArray(value.endpoints) && value.endpoints.every((item) =>
+      isRecord(item) && typeof item.method === "string" && typeof item.path === "string" &&
+      typeof item.module_id === "string" && typeof item.purpose === "string"
+    ) &&
+    typeof value.policy_version === "string" &&
+    typeof value.taxonomy_version === "string" &&
+    typeof value.extractor_version === "string" &&
+    (value.production_model_selected === null || typeof value.production_model_selected === "string") &&
+    typeof value.note === "string"
+  );
+}
+
 export class SupportIQApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -221,6 +420,27 @@ export async function requestAnalysis(
     throw new Error(
       "SupportIQ API returned a response that does not match the Phase 11 analysis contract.",
     );
+  }
+  return result;
+}
+
+export async function requestBusinessDecision(
+  payload: BusinessDecisionRequest,
+): Promise<BusinessDecisionResponse> {
+  const result = await requestJson<unknown>("/api/v1/decide", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  if (!isBusinessDecisionResponse(result)) {
+    throw new Error("SupportIQ API returned a response that does not match the Phase 12 business-decision contract.");
+  }
+  return result;
+}
+
+export async function getCapabilities(signal?: AbortSignal): Promise<CapabilitiesResponse> {
+  const result = await requestJson<unknown>("/api/v1/capabilities", { method: "GET" }, signal);
+  if (!isCapabilitiesResponse(result)) {
+    throw new Error("SupportIQ API returned a response that does not match the Phase 13 capabilities contract.");
   }
   return result;
 }
