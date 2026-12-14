@@ -1,17 +1,14 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
   Check,
   ChevronRight,
   CircleHelp,
   Clock3,
   Gauge,
-  Inbox,
   Layers3,
   LockKeyhole,
   MessageSquareText,
@@ -21,6 +18,8 @@ import {
 } from "lucide-react";
 import styles from "./workbench.module.css";
 import SignalPrismPanel from "../three/signal-prism-panel";
+import WorkspaceSidebar from "../navigation/workspace-sidebar";
+import { sampleTickets, type SampleTicket } from "../../lib/sample-tickets";
 import {
   getCapabilities,
   getReadiness,
@@ -40,42 +39,8 @@ type Feedback = {
 
 type ApiStatus = "checking" | "connected" | "offline";
 
-type SampleTicket = {
-  id: string;
-  label: string;
-  category: string;
-  text: string;
-};
-
 const MAX_MESSAGE_LENGTH = 5000;
 const MIN_MESSAGE_LENGTH = 12;
-
-const sampleTickets: SampleTicket[] = [
-  {
-    id: "billing",
-    label: "Duplicate payment",
-    category: "BILLING",
-    text: "I was charged twice for the same order, and one of the payments is still showing as pending.",
-  },
-  {
-    id: "refund",
-    label: "Refund delay",
-    category: "REFUND",
-    text: "My refund was approved last week, but I still have not received the amount in my bank account.",
-  },
-  {
-    id: "delivery",
-    label: "Missing delivery",
-    category: "DELIVERY",
-    text: "My order says delivered, but nothing has arrived at my address. Can you help me check it?",
-  },
-  {
-    id: "account",
-    label: "Login problem",
-    category: "ACCOUNT",
-    text: "I cannot sign in to my account even after resetting my password twice.",
-  },
-];
 
 const modelOptions: {
   value: ModelMode;
@@ -106,72 +71,6 @@ const modelOptions: {
     shortName: "A / B comparison",
   },
 ];
-
-function BrandMark() {
-  return (
-    <svg
-      className={styles.brandMark}
-      viewBox="0 0 40 40"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M20 3.5 35 12v16L20 36.5 5 28V12L20 3.5Z"
-        stroke="currentColor"
-        strokeWidth="1.25"
-      />
-      <path
-        d="m20 9 9.5 5.5v11L20 31l-9.5-5.5v-11L20 9Z"
-        fill="#C9F36B"
-        stroke="currentColor"
-        strokeWidth="1.1"
-      />
-      <path
-        d="M20 9v22m9.5-16.5L20 20l-9.5-5.5"
-        stroke="#526B35"
-        strokeWidth="1.1"
-      />
-    </svg>
-  );
-}
-
-function SidebarItem({
-  icon: Icon,
-  label,
-  active = false,
-  soon = false,
-}: {
-  icon: typeof Inbox;
-  label: string;
-  active?: boolean;
-  soon?: boolean;
-}) {
-  if (active) {
-    return (
-      <Link
-        href="/"
-        className={`${styles.navItem} ${styles.navItemActive}`}
-        aria-current="page"
-      >
-        <Icon size={17} strokeWidth={1.8} />
-        <span>{label}</span>
-        <span className={styles.navActiveMark} aria-hidden="true" />
-      </Link>
-    );
-  }
-
-  return (
-    <div
-      className={`${styles.navItem} ${styles.navItemDisabled}`}
-      aria-disabled="true"
-      title={`${label} will be available in a later development phase`}
-    >
-      <Icon size={17} strokeWidth={1.8} />
-      <span>{label}</span>
-      {soon ? <span className={styles.soonTag}>LATER</span> : null}
-    </div>
-  );
-}
 
 export default function Workbench() {
   const [message, setMessage] = useState("");
@@ -344,59 +243,7 @@ export default function Workbench() {
 
   return (
     <div className={styles.appFrame}>
-      <aside className={styles.sidebar} aria-label="SupportIQ workspace navigation">
-        <Link href="/" className={styles.brand} aria-label="SupportIQ home">
-          <BrandMark />
-          <span className={styles.brandCopy}>
-            <span className={styles.brandName}>SupportIQ</span>
-            <span className={styles.brandSubtitle}>CUSTOMER SIGNAL INTELLIGENCE</span>
-          </span>
-        </Link>
-
-        <div className={styles.workspaceSwitcher}>
-          <span className={styles.workspaceGlyph}>S</span>
-          <span className={styles.workspaceCopy}>
-            <span className={styles.workspaceLabel}>WORKSPACE</span>
-            <span className={styles.workspaceName}>Support operations</span>
-          </span>
-          <span className={styles.workspaceChevron} aria-hidden="true">⌄</span>
-        </div>
-
-        <nav className={styles.sidebarNav} aria-label="Primary navigation">
-          <span className={styles.navSectionLabel}>WORKSPACE</span>
-          <SidebarItem icon={Inbox} label="Ticket workbench" active />
-
-          <span className={`${styles.navSectionLabel} ${styles.navSectionSpaced}`}>
-            INSIGHTS
-          </span>
-          <SidebarItem icon={Layers3} label="Model laboratory" soon />
-          <SidebarItem icon={Gauge} label="Evaluation" soon />
-
-          <span className={`${styles.navSectionLabel} ${styles.navSectionSpaced}`}>
-            RESOURCES
-          </span>
-          <SidebarItem icon={BookOpen} label="Methodology" soon />
-          <SidebarItem icon={CircleHelp} label="Help & examples" soon />
-        </nav>
-
-        <div className={styles.sidebarBottom}>
-          <div className={styles.sidebarPrivacy}>
-            <span className={styles.privacyIcon}><LockKeyhole size={14} /></span>
-            <span>
-              <strong>API submission</strong>
-              <small>Your message is sent only when you request analysis.</small>
-            </span>
-          </div>
-          <Link href="/design-system" className={styles.foundationLink}>
-            <span>Design foundation</span>
-            <ArrowUpRight size={14} />
-          </Link>
-          <div className={styles.sidebarVersion}>
-            <span>SUPPORTIQ</span>
-            <span>WORKSPACE PREVIEW / 0.1</span>
-          </div>
-        </div>
-      </aside>
+      <WorkspaceSidebar activePath="/" />
 
       <main className={styles.main} id="main-content">
         <header className={styles.topbar}>

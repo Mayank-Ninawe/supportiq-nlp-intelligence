@@ -38,6 +38,8 @@ export interface ModelInfoResponse {
   note: string;
 }
 
+type ProviderStatus = "not_trained" | "trained" | "registered" | "load_failed";
+
 export interface TopKPrediction {
   intent: string;
   score: number;
@@ -136,7 +138,7 @@ export interface CapabilityModule {
 export interface CapabilityModelProvider {
   model_id: "tfidf" | "distilbert";
   name: string;
-  status: string;
+  status: ProviderStatus;
   available: boolean;
   model_version?: string | null;
   device?: "cpu" | "cuda" | null;
@@ -309,7 +311,12 @@ function isCapabilitiesResponse(value: unknown): value is CapabilitiesResponse {
     ) &&
     Array.isArray(value.model_providers) && value.model_providers.every((item) =>
       isRecord(item) && ["tfidf", "distilbert"].includes(String(item.model_id)) &&
-      typeof item.name === "string" && typeof item.status === "string" && typeof item.available === "boolean"
+      typeof item.name === "string" &&
+      ["not_trained", "trained", "registered", "load_failed"].includes(String(item.status)) &&
+      typeof item.available === "boolean" &&
+      (item.model_version === undefined || item.model_version === null || typeof item.model_version === "string") &&
+      (item.device === undefined || item.device === null || item.device === "cpu" || item.device === "cuda") &&
+      (item.error_code === undefined || item.error_code === null || typeof item.error_code === "string")
     ) &&
     Array.isArray(value.endpoints) && value.endpoints.every((item) =>
       isRecord(item) && typeof item.method === "string" && typeof item.path === "string" &&
@@ -319,6 +326,26 @@ function isCapabilitiesResponse(value: unknown): value is CapabilitiesResponse {
     typeof value.taxonomy_version === "string" &&
     typeof value.extractor_version === "string" &&
     (value.production_model_selected === null || typeof value.production_model_selected === "string") &&
+    typeof value.note === "string"
+  );
+}
+
+function isModelInfoResponse(value: unknown): value is ModelInfoResponse {
+  return (
+    isRecord(value) &&
+    typeof value.api_version === "string" &&
+    typeof value.inference_enabled === "boolean" &&
+    Array.isArray(value.models) &&
+    value.models.every((item) =>
+      isRecord(item) &&
+      (item.id === "tfidf" || item.id === "distilbert") &&
+      typeof item.name === "string" &&
+      ["not_trained", "trained", "registered", "load_failed"].includes(String(item.status)) &&
+      typeof item.available === "boolean" &&
+      (item.model_version === undefined || item.model_version === null || typeof item.model_version === "string") &&
+      (item.device === undefined || item.device === null || item.device === "cpu" || item.device === "cuda") &&
+      (item.error_code === undefined || item.error_code === null || typeof item.error_code === "string")
+    ) &&
     typeof value.note === "string"
   );
 }
@@ -401,12 +428,12 @@ export function getReadiness(signal?: AbortSignal): Promise<ReadinessResponse> {
   );
 }
 
-export function getModelInfo(signal?: AbortSignal): Promise<ModelInfoResponse> {
-  return requestJson<ModelInfoResponse>(
-    "/api/v1/model-info",
-    { method: "GET" },
-    signal,
-  );
+export async function getModelInfo(signal?: AbortSignal): Promise<ModelInfoResponse> {
+  const result = await requestJson<unknown>("/api/v1/model-info", { method: "GET" }, signal);
+  if (!isModelInfoResponse(result)) {
+    throw new Error("SupportIQ API returned a response that does not match the model-info contract.");
+  }
+  return result;
 }
 
 export async function requestAnalysis(
