@@ -375,7 +375,11 @@ class ModelRegistry:
         return results
 
 
-_registry = ModelRegistry()
+if os.getenv("SUPPORTIQ_RUNTIME_MODE", "").strip().lower() == "free_onnx":
+    from app.services.model_registry_free import FreeModelRegistry
+    _registry = FreeModelRegistry()
+else:
+    _registry = ModelRegistry()
 
 
 def get_model_registry() -> ModelRegistry:

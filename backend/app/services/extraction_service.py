@@ -283,12 +283,66 @@ def _date_slots(text: str) -> list[dict[str, Any]]:
     return results
 
 
+
+
+def _is_refund_policy_question(text: str, start: int, end: int) -> bool:
+    """Identify policy/eligibility questions containing 'request a refund'.
+
+    This deliberately does not suppress separate explicit signals such as
+    'I want a refund' or 'Please issue a refund'.
+    """
+    left_boundaries = [
+        text.rfind(".", 0, start),
+        text.rfind("?", 0, start),
+        text.rfind("!", 0, start),
+        text.rfind("\n", 0, start),
+    ]
+    sentence_start = max(left_boundaries) + 1
+
+    right_boundaries = [
+        position
+        for token in (".", "?", "!", "\n")
+        if (position := text.find(token, end)) >= 0
+    ]
+    sentence_end = min(right_boundaries) if right_boundaries else len(text)
+
+    sentence = text[sentence_start:sentence_end]
+
+    policy_question_patterns = (
+        r"\b(?:in\s+)?(?:what|which)\s+"
+        r"(?:cases|circumstances|situations|conditions)\b",
+
+        r"\bunder\s+what\s+(?:conditions|circumstances)\b",
+
+        r"\b(?:when|how)\s+can\s+(?:i|we)\s+request\b",
+
+        r"\bcan\s+(?:i|we)\s+request\b",
+
+        r"\bcould\s+(?:i|we)\s+request\b",
+
+        r"\b(?:am\s+i|are\s+we)\s+eligible\s+to\s+request\b",
+
+        r"\b(?:what|which)\s+(?:is|are)\s+(?:the\s+)?"
+        r"(?:refund\s+)?(?:policy|eligibility)\b",
+    )
+
+    return any(
+        re.search(pattern, sentence, re.IGNORECASE)
+        for pattern in policy_question_patterns
+    )
+
 def _signal_matches(text: str) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
     seen: set[tuple[str, int, int]] = set()
     for signal_code, patterns in _SIGNAL_PATTERNS.items():
         for pattern in patterns:
             for match in pattern.finditer(text):
+                if (
+                    signal_code == "REFUND_REQUESTED"
+                    and match.group(0).lower().startswith("request")
+                    and _is_refund_policy_question(text, *match.span(0))
+                ):
+                    continue
                 start, end = match.span(0)
                 key = (signal_code, start, end)
                 if key in seen:
